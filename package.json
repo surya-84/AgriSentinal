@@ -1,0 +1,35 @@
+{
+  "name": "agresentinal",
+  "version": "1.0.0",
+  "description": "AgriSentinel AI - Early Crop Stress, Pest and Disease Risk Intelligence",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "ai": "python ai-service/main.py",
+    "seed": "node backend/seed/seedData.js",
+    "test": "node backend/tests/smokeTest.js"
+  },
+  "keywords": [
+    "agriculture",
+    "crop-disease",
+    "agrisentinel",
+    "express",
+    "mongoose",
+    "ejs",
+    "fastapi"
+  ],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^17.3.1",
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "method-override": "^3.0.0",
+    "mongoose": "^9.13.6",
+    "multer": "^2.1.1"
+  }
+}
