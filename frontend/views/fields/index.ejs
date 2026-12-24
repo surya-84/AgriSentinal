@@ -1,0 +1,157 @@
+<%- include("../partials/head") %>
+<%- include("../partials/navbar") %>
+
+<main class="container-fluid px-lg-4 py-4">
+  <%- include("../partials/flash") %>
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h1 class="h3 fw-bold mb-1">Agricultural Fields &amp; GPS Mapping</h1>
+      <p class="text-muted mb-0">Register plot coordinates for localized Open-Meteo weather and geospatial scouting clusters.</p>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="agri-card p-4">
+        <h2 class="h5 fw-bold mb-3">
+          <i class="fa-solid fa-plus-circle text-success me-2"></i> Register New Field
+        </h2>
+
+        <form action="/fields" method="POST" class="row g-3">
+          <div class="col-12">
+            <label class="form-label fw-semibold">Field / Plot Name</label>
+            <input type="text" class="form-control" name="name" placeholder="e.g. East Canal Plot B" required />
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">State</label>
+            <input type="text" class="form-control" name="state" placeholder="Andhra Pradesh" required />
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">District</label>
+            <input type="text" class="form-control" name="district" placeholder="Guntur" required />
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Village</label>
+            <input type="text" class="form-control" name="village" placeholder="Tenali" />
+          </div>
+
+          <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <label class="form-label fw-semibold mb-0">Click Map or Use GPS to Set Coordinates</label>
+              <button type="button" id="useGpsBtn" class="btn btn-sm btn-outline-success">
+                <i class="fa-solid fa-location-crosshairs me-1"></i> Use My GPS
+              </button>
+            </div>
+            <div id="fieldPickerMap" class="agri-map mb-2" style="height: 240px;"></div>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Latitude</label>
+            <input type="number" step="any" class="form-control" id="fieldLatitude" name="latitude" value="16.4307" required />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Longitude</label>
+            <input type="number" step="any" class="form-control" id="fieldLongitude" name="longitude" value="80.5521" required />
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Area (Acres)</label>
+            <input type="number" step="0.1" min="0.1" class="form-control" name="areaAcres" value="2.5" required />
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Soil Type</label>
+            <select class="form-select" name="soilType" required>
+              <option value="Alluvial">Alluvial</option>
+              <option value="Black Cotton">Black Cotton</option>
+              <option value="Red Loam" selected>Red Loam</option>
+              <option value="Sandy Loam">Sandy Loam</option>
+              <option value="Clay Loam">Clay Loam</option>
+              <option value="Laterite">Laterite</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Soil pH</label>
+            <input type="number" step="0.1" min="3.5" max="9.5" class="form-control" name="soilPh" value="6.7" />
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Irrigation Method</label>
+            <select class="form-select" name="irrigationMethod" required>
+              <option value="Drip">Drip</option>
+              <option value="Sprinkler">Sprinkler</option>
+              <option value="Canal">Canal</option>
+              <option value="Borewell / Flood">Borewell / Flood</option>
+              <option value="Rainfed">Rainfed</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Water Availability</label>
+            <select class="form-select" name="waterAvailability">
+              <option value="High">High</option>
+              <option value="Moderate" selected>Moderate</option>
+              <option value="Low">Low</option>
+            </select>
+          </div>
+
+          <div class="col-12">
+            <label class="form-label fw-semibold">Field Notes</label>
+            <textarea class="form-control" name="notes" rows="2" placeholder="Slope, drainage, or historical pest notes..."></textarea>
+          </div>
+
+          <div class="col-12">
+            <button type="submit" class="btn btn-agri w-100 py-2">
+              <i class="fa-solid fa-map-pin me-2"></i> Save Field &amp; Fetch Weather
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="col-lg-7">
+      <div class="row g-3">
+        <% if (fields.length === 0) { %>
+          <div class="col-12">
+            <div class="agri-card p-5 text-center text-muted">
+              No agricultural fields registered yet. Use the form on the left to add your first plot.
+            </div>
+          </div>
+        <% } %>
+        <% fields.forEach((f) => { %>
+          <div class="col-md-6">
+            <div class="agri-card agri-card-hover p-4 h-100 d-flex flex-column justify-content-between">
+              <div>
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                  <h5 class="fw-bold mb-0"><%= f.name %></h5>
+                  <span class="badge bg-success-subtle text-success border border-success-subtle">
+                    <%= f.areaAcres %> acres
+                  </span>
+                </div>
+                <p class="small text-muted mb-3">
+                  <i class="fa-solid fa-location-dot text-success me-1"></i>
+                  <%= [f.village, f.district, f.state].filter(Boolean).join(", ") %>
+                </p>
+                <div class="row g-2 small mb-3">
+                  <div class="col-6"><strong>Soil:</strong> <%= f.soilType %> (pH <%= f.soilPh || 6.8 %>)</div>
+                  <div class="col-6"><strong>Irrigation:</strong> <%= f.irrigationMethod %></div>
+                  <div class="col-6"><strong>Water:</strong> <%= f.waterAvailability %></div>
+                  <div class="col-6"><strong>Crops:</strong> <%= cropCountMap.get(String(f._id)) || 0 %></div>
+                </div>
+                <div class="small text-muted mb-3">
+                  GPS: <code><%= f.latitude.toFixed(4) %>, <%= f.longitude.toFixed(4) %></code>
+                </div>
+              </div>
+              <div class="d-flex gap-2">
+                <a href="/fields/<%= f._id %>" class="btn btn-sm btn-agri flex-grow-1">Open Field</a>
+                <a href="/weather?fieldId=<%= f._id %>" class="btn btn-sm btn-outline-primary">Weather</a>
+                <a href="/suitability?fieldId=<%= f._id %>" class="btn btn-sm btn-outline-success">Suitability</a>
+              </div>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    </div>
+  </div>
+</main>
+
+<%- include("../partials/footer") %>

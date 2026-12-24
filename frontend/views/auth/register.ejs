@@ -1,0 +1,104 @@
+<%- include("../partials/head") %>
+<%- include("../partials/navbar") %>
+
+<main class="container py-5">
+  <div class="agri-card p-4 p-lg-5 mx-auto" style="max-width: 640px;">
+    <h1 class="h4 fw-bold mb-1">
+      <i class="fa-solid fa-user-plus text-success me-2"></i> Create AgriSentinel Account
+    </h1>
+    <p class="text-muted small mb-4">Register as a Farmer or Agricultural Expert to join the intelligence network.</p>
+
+    <%- include("../partials/flash") %>
+
+    <form action="/register" method="POST" class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label fw-semibold">Full Name</label>
+        <input type="text" class="form-control" name="name" placeholder="e.g. Lakshmi Narayana" required />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label fw-semibold">Role</label>
+        <select class="form-select" name="role">
+          <option value="farmer" selected>Farmer</option>
+          <option value="expert">Agricultural Expert</option>
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label fw-semibold">Email Address</label>
+        <input type="email" class="form-control" name="email" placeholder="you@example.com" required />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label fw-semibold">Phone Number</label>
+        <input type="text" class="form-control" name="phone" placeholder="+91 mobile number" />
+      </div>
+      <div class="col-12 pt-2">
+        <h2 class="h6 fw-bold text-success text-uppercase mb-1">
+          <i class="fa-solid fa-location-dot me-1"></i> Location &amp; District Selection
+        </h2>
+        <hr class="mt-1 mb-0" />
+      </div>
+      <div class="col-md-6">
+        <label for="registerState" class="form-label fw-semibold">State</label>
+        <select class="form-select" id="registerState" name="state">
+          <option value="Andhra Pradesh" selected>Andhra Pradesh</option>
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label for="registerDistrict" class="form-label fw-semibold">District</label>
+        <select class="form-select" id="registerDistrict" name="district">
+          <option value="">Select District</option>
+          <optgroup label="Andhra Pradesh">
+            <option value="Alluri Sitharama Raju">Alluri Sitharama Raju</option>
+            <option value="Anakapalli">Anakapalli</option>
+            <option value="Ananthapuramu">Ananthapuramu</option>
+            <option value="Annamayya">Annamayya</option>
+            <option value="Bapatla">Bapatla</option>
+            <option value="Chittoor">Chittoor</option>
+            <option value="Dr. B.R. Ambedkar Konaseema">Dr. B.R. Ambedkar Konaseema</option>
+            <option value="East Godavari">East Godavari</option>
+            <option value="Eluru">Eluru</option>
+            <option value="Guntur">Guntur</option>
+            <option value="Kakinada">Kakinada</option>
+            <option value="Krishna">Krishna</option>
+            <option value="Kurnool">Kurnool</option>
+            <option value="Markapuram">Markapuram</option>
+            <option value="Nandyal">Nandyal</option>
+            <option value="Ntr">Ntr</option>
+            <option value="Palnadu">Palnadu</option>
+            <option value="Parvathipuram Manyam">Parvathipuram Manyam</option>
+            <option value="Polavaram">Polavaram</option>
+            <option value="Prakasam">Prakasam</option>
+            <option value="Srikakulam">Srikakulam</option>
+            <option value="Sri Potti Sriramulu Nellore">Sri Potti Sriramulu Nellore</option>
+            <option value="Sri Sathya Sai">Sri Sathya Sai</option>
+            <option value="Tirupati">Tirupati</option>
+            <option value="Visakhapatnam">Visakhapatnam</option>
+            <option value="Vizianagaram">Vizianagaram</option>
+            <option value="West Godavari">West Godavari</option>
+            <option value="Y.S.R. Kadapa">Y.S.R. Kadapa</option>
+          </optgroup>
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label fw-semibold">Preferred Language</label>
+        <select class="form-select" name="language">
+          <option value="en">English</option>
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label fw-semibold">Password (min 8 chars)</label>
+        <input type="password" class="form-control" name="password" minlength="8" required />
+      </div>
+      <div class="col-12">
+        <label class="form-label fw-semibold">Expertise (optional, for Experts)</label>
+        <input type="text" class="form-control" name="expertise" placeholder="Plant Pathology / Entomology / Agronomy" />
+      </div>
+      <div class="col-12 mt-4">
+        <button type="submit" class="btn btn-agri w-100 py-2">
+          <i class="fa-solid fa-check-circle me-2"></i> Register Account
+        </button>
+      </div>
+    </form>
+  </div>
+</main>
+
+<%- include("../partials/footer") %>

@@ -1,0 +1,114 @@
+<nav class="navbar navbar-expand-lg navbar-dark agri-navbar sticky-top shadow-sm">
+  <div class="container-fluid px-lg-4">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="<%= currentUser ? '/dashboard' : '/' %>">
+      <span class="bg-success bg-opacity-25 rounded-3 px-2 py-1 border border-light border-opacity-25">
+        <i class="fa-solid fa-seedling text-warning"></i>
+      </span>
+      <span>AgriSentinel <span class="text-warning">AI</span></span>
+    </a>
+
+    <button
+      class="navbar-toggler"
+      type="button"
+      data-bs-toggle="collapse"
+      data-bs-target="#agriMainNav"
+      aria-controls="agriMainNav"
+      aria-expanded="false"
+      aria-label="Toggle navigation"
+    >
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="agriMainNav">
+      <% if (currentUser) { %>
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-lg-1">
+          <li class="nav-item">
+            <a class="nav-link agri-nav-link <%= currentPath === '/dashboard' ? 'active' : '' %>" href="/dashboard">
+              <i class="fa-solid fa-gauge-high me-1"></i> Dashboard
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link agri-nav-link <%= currentPath.startsWith('/fields') ? 'active' : '' %>" href="/fields">
+              <i class="fa-solid fa-map-location-dot me-1"></i> Fields
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link agri-nav-link <%= currentPath.startsWith('/crops') ? 'active' : '' %>" href="/crops">
+              <i class="fa-solid fa-wheat-awn me-1"></i> Crops
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link agri-nav-link <%= currentPath.startsWith('/diagnosis') ? 'active' : '' %>" href="/diagnosis/new">
+              <i class="fa-solid fa-microscope me-1"></i> Crop Scan
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link agri-nav-link <%= currentPath.startsWith('/weather') ? 'active' : '' %>" href="/weather">
+              <i class="fa-solid fa-cloud-sun-rain me-1"></i> Weather
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link agri-nav-link <%= currentPath.startsWith('/suitability') ? 'active' : '' %>" href="/suitability">
+              <i class="fa-solid fa-chart-line me-1"></i> Suitability
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link agri-nav-link <%= currentPath.startsWith('/market') ? 'active' : '' %>" href="/market">
+              <i class="fa-solid fa-indian-rupee-sign me-1"></i> Mandi
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link agri-nav-link <%= currentPath.startsWith('/geo') ? 'active' : '' %>" href="/geo">
+              <i class="fa-solid fa-earth-asia me-1"></i> Geo Monitor
+            </a>
+          </li>
+          <% if (currentUser.role === 'expert' || currentUser.role === 'admin') { %>
+            <li class="nav-item">
+              <a class="nav-link agri-nav-link <%= currentPath.startsWith('/expert') ? 'active' : '' %>" href="/expert">
+                <i class="fa-solid fa-user-doctor me-1"></i> Expert Queue
+              </a>
+            </li>
+          <% } %>
+          <% if (currentUser.role === 'admin') { %>
+            <li class="nav-item">
+              <a class="nav-link agri-nav-link <%= currentPath.startsWith('/admin') ? 'active' : '' %>" href="/admin">
+                <i class="fa-solid fa-shield-halved me-1"></i> Admin
+              </a>
+            </li>
+          <% } %>
+        </ul>
+
+        <div class="d-flex align-items-center gap-2">
+          <a href="/alerts" class="btn btn-sm btn-outline-light position-relative">
+            <i class="fa-regular fa-bell"></i>
+            <% if (unreadAlertsCount > 0) { %>
+              <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                <%= unreadAlertsCount %>
+              </span>
+            <% } %>
+          </a>
+          <span class="badge bg-light text-dark px-2 py-2">
+            <i class="fa-solid fa-user-check text-success me-1"></i>
+            <%= currentUser.name %> (<%= currentUser.role.toUpperCase() %>)
+          </span>
+          <form action="/logout" method="POST" class="d-inline">
+            <button type="submit" class="btn btn-sm btn-warning fw-semibold">
+              <i class="fa-solid fa-right-from-bracket me-1"></i> Logout
+            </button>
+          </form>
+        </div>
+      <% } else { %>
+        <ul class="navbar-nav ms-auto gap-2 align-items-lg-center">
+          <li class="nav-item">
+            <a class="nav-link agri-nav-link" href="/login">Sign In</a>
+          </li>
+          <li class="nav-item">
+            <a class="btn btn-warning btn-sm fw-bold px-3" href="/register">
+              <i class="fa-solid fa-user-plus me-1"></i> Register
+            </a>
+          </li>
+        </ul>
+      <% } %>
+    </div>
+  </div>
+</nav>

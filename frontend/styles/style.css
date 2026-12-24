@@ -1,0 +1,298 @@
+:root {
+  --agri-forest: #134e2a;
+  --agri-forest-dark: #0c351c;
+  --agri-leaf: #16a34a;
+  --agri-mint: #dcfce7;
+  --agri-amber: #d97706;
+  --agri-amber-soft: #fef3c7;
+  --agri-red: #dc2626;
+  --agri-red-soft: #fee2e2;
+  --agri-sky: #0284c7;
+  --agri-sky-soft: #e0f2fe;
+  --agri-bg: #f3f7f3;
+  --agri-surface: #ffffff;
+  --agri-border: #dce7dd;
+  --agri-text: #1c2b21;
+  --agri-muted: #5a6e60;
+}
+
+body {
+  font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  background-color: var(--agri-bg);
+  color: var(--agri-text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1;
+}
+
+/* Navbar */
+.agri-navbar {
+  background: linear-gradient(120deg, var(--agri-forest-dark), var(--agri-forest));
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.agri-navbar .navbar-brand {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.agri-nav-link {
+  color: rgba(255, 255, 255, 0.86) !important;
+  font-weight: 500;
+  font-size: 0.92rem;
+  border-radius: 0.5rem;
+  padding: 0.45rem 0.75rem !important;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.agri-nav-link:hover,
+.agri-nav-link.active {
+  color: #ffffff !important;
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+/* Hero Banner */
+.agri-hero {
+  background: radial-gradient(circle at top right, rgba(22, 163, 74, 0.25), transparent 52%),
+    linear-gradient(135deg, var(--agri-forest-dark) 0%, #196035 100%);
+  color: #ffffff;
+  border-radius: 1.25rem;
+  padding: 2.75rem 2.25rem;
+  box-shadow: 0 18px 36px rgba(12, 53, 28, 0.16);
+}
+
+.agri-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.14);
+  color: #e7fce9;
+}
+
+/* Cards & Panels */
+.agri-card {
+  background: var(--agri-surface);
+  border: 1px solid var(--agri-border);
+  border-radius: 1rem;
+  box-shadow: 0 4px 14px rgba(19, 78, 42, 0.04);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.agri-card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(19, 78, 42, 0.09);
+}
+
+.stat-tile {
+  padding: 1.25rem;
+  border-radius: 1rem;
+  background: var(--agri-surface);
+  border: 1px solid var(--agri-border);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.stat-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+.bg-mint-soft {
+  background-color: var(--agri-mint);
+  color: var(--agri-forest);
+}
+
+.bg-amber-soft {
+  background-color: var(--agri-amber-soft);
+  color: #92400e;
+}
+
+.bg-red-soft {
+  background-color: var(--agri-red-soft);
+  color: #991b1b;
+}
+
+.bg-sky-soft {
+  background-color: var(--agri-sky-soft);
+  color: #075985;
+}
+
+/* Risk & Status Badges */
+.risk-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.risk-low {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+.risk-moderate {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+
+.risk-high {
+  background-color: #ffedd5;
+  color: #9a3412;
+}
+
+.risk-critical {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
+
+/* Upload Dropzone */
+.upload-zone {
+  border: 2px dashed #9dc5a6;
+  border-radius: 1rem;
+  background-color: #f8fbf8;
+  padding: 1.75rem;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.upload-zone:hover,
+.upload-zone.drag-over {
+  border-color: var(--agri-leaf);
+  background-color: #eef8f0;
+}
+
+.crop-thumb {
+  width: 100%;
+  height: 190px;
+  object-fit: cover;
+  border-radius: 0.75rem;
+  border: 1px solid var(--agri-border);
+}
+
+.crop-thumb-sm {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 0.6rem;
+  border: 1px solid var(--agri-border);
+}
+
+.sample-chip {
+  border: 1px solid var(--agri-border);
+  border-radius: 0.75rem;
+  padding: 0.45rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  background: #ffffff;
+}
+
+.sample-chip:hover,
+.sample-chip.selected {
+  border-color: var(--agri-leaf);
+  background: #effcf2;
+  box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.2);
+}
+
+/* Leaflet Map */
+.agri-map {
+  width: 100%;
+  height: 360px;
+  border-radius: 0.9rem;
+  border: 1px solid var(--agri-border);
+  z-index: 1;
+}
+
+.agri-map-lg {
+  height: 480px;
+}
+
+/* Evidence Bar */
+.evidence-track {
+  height: 9px;
+  border-radius: 999px;
+  background-color: #e6eee7;
+  overflow: hidden;
+}
+
+.evidence-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #16a34a, #15803d);
+}
+
+/* Follow-up Timeline */
+.timeline-item {
+  position: relative;
+  padding-left: 1.5rem;
+  border-left: 2px solid var(--agri-border);
+  padding-bottom: 1.1rem;
+}
+
+.timeline-item::before {
+  content: "";
+  position: absolute;
+  left: -6px;
+  top: 4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--agri-leaf);
+}
+
+/* Buttons */
+.btn-agri {
+  background-color: var(--agri-forest);
+  border-color: var(--agri-forest);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.btn-agri:hover {
+  background-color: var(--agri-forest-dark);
+  border-color: var(--agri-forest-dark);
+  color: #ffffff;
+}
+
+.agri-footer {
+  background-color: #ffffff;
+  border-top: 1px solid var(--agri-border);
+  color: var(--agri-muted);
+  font-size: 0.86rem;
+}
+
+.text-muted{
+    font-size: 12px;
+    color: black !important;
+    text-align: center;
+    line-height: 1.8;
+    padding: 15px 10px;
+    letter-spacing: 0.3px;
+    font-weight: 400;
+}
+
+.text-muted:hover {
+    color: #15803d;
+    text-decoration: underline;
+}
+

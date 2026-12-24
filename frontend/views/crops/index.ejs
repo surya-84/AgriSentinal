@@ -1,0 +1,142 @@
+<%- include("../partials/head") %>
+<%- include("../partials/navbar") %>
+
+<main class="container-fluid px-lg-4 py-4">
+  <%- include("../partials/flash") %>
+
+  <div class="mb-4">
+    <h1 class="h3 fw-bold mb-1">Crops &amp; Growth Stage Management</h1>
+    <p class="text-muted mb-0">Track crop varieties, planting dates, and phenological growth stages for accurate risk weighting.</p>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-4">
+      <div class="agri-card p-4">
+        <h2 class="h5 fw-bold mb-3">
+          <i class="fa-solid fa-seedling text-success me-2"></i> Add Crop to Field
+        </h2>
+        <% if (fields.length === 0) { %>
+          <div class="alert alert-warning mb-0">
+            Please <a href="/fields" class="fw-bold">register a field</a> first before adding crops.
+          </div>
+        <% } else { %>
+          <form action="/crops" method="POST" class="row g-3">
+            <div class="col-12">
+              <label class="form-label fw-semibold">Field</label>
+              <select class="form-select" name="fieldId" required>
+                <% fields.forEach((f) => { %>
+                  <option value="<%= f._id %>"><%= f.name %> (<%= f.district %>)</option>
+                <% }) %>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Crop</label>
+              <select class="form-select" name="cropName" required>
+                <% cropOptions.forEach((c) => { %>
+                  <option value="<%= c %>"><%= c %></option>
+                <% }) %>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Season</label>
+              <select class="form-select" name="season">
+                <option value="Kharif">Kharif</option>
+                <option value="Rabi">Rabi</option>
+                <option value="Zaid">Zaid</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold">Variety / Hybrid</label>
+              <input type="text" class="form-control" name="variety" placeholder="e.g. Arka Rakshak / Sona Masoori" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Planting Date</label>
+              <input type="date" class="form-control" name="plantingDate" value="<%= new Date().toISOString().slice(0,10) %>" required />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Growth Stage</label>
+              <select class="form-select" name="growthStage" required>
+                <option value="Seedling">Seedling</option>
+                <option value="Vegetative" selected>Vegetative</option>
+                <option value="Flowering">Flowering</option>
+                <option value="Fruiting / Grain Fill">Fruiting / Grain Fill</option>
+                <option value="Maturation">Maturation</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <button type="submit" class="btn btn-agri w-100 py-2">
+                <i class="fa-solid fa-plus me-1"></i> Register Crop
+              </button>
+            </div>
+          </form>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="col-lg-8">
+      <div class="agri-card p-4">
+        <h2 class="h5 fw-bold mb-3">Active Crops</h2>
+        <% if (crops.length === 0) { %>
+          <p class="text-muted mb-0">No crops registered yet.</p>
+        <% } else { %>
+          <div class="table-responsive">
+            <table class="table align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th>Crop &amp; Variety</th>
+                  <th>Field</th>
+                  <th>Current Stage</th>
+                  <th>Health</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% crops.forEach((c) => { %>
+                  <tr>
+                    <td>
+                      <div class="fw-bold"><%= c.cropName %></div>
+                      <small class="text-muted"><%= c.variety %> &middot; <%= c.season %></small>
+                    </td>
+                    <td>
+                      <div><%= c.field?.name || '-' %></div>
+                      <small class="text-muted"><%= c.field?.district || '' %></small>
+                    </td>
+                    <td>
+                      <form action="/crops/<%= c._id %>?_method=PUT" method="POST" class="d-flex gap-1">
+                        <select name="growthStage" class="form-select form-select-sm" style="max-width: 170px;">
+                          <% ["Seedling", "Vegetative", "Flowering", "Fruiting / Grain Fill", "Maturation"].forEach((st) => { %>
+                            <option value="<%= st %>" <%= c.growthStage === st ? "selected" : "" %>><%= st %></option>
+                          <% }) %>
+                        </select>
+                        <button type="submit" class="btn btn-sm btn-outline-secondary" title="Save Stage">
+                          <i class="fa-solid fa-check"></i>
+                        </button>
+                      </form>
+                    </td>
+                    <td>
+                      <span class="badge <%= c.healthStatus === 'Healthy' || c.healthStatus === 'Recovered' ? 'bg-success' : c.healthStatus === 'Critical' ? 'bg-danger' : 'bg-warning text-dark' %>">
+                        <%= c.healthStatus %>
+                      </span>
+                    </td>
+                    <td>
+                      <div class="d-flex gap-1">
+                        <a href="/diagnosis/new?cropId=<%= c._id %>" class="btn btn-sm btn-agri">
+                          <i class="fa-solid fa-microscope"></i> Scan
+                        </a>
+                        <form action="/crops/<%= c._id %>?_method=DELETE" method="POST" onsubmit="return confirm('Remove this crop?')">
+                          <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i></button>
+                        </form>
+                      </div>
+                    </td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</main>
+
+<%- include("../partials/footer") %>

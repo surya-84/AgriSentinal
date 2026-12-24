@@ -1,0 +1,164 @@
+<%- include("../partials/head") %>
+<%- include("../partials/navbar") %>
+
+<main class="container-fluid px-lg-4 py-4">
+  <%- include("../partials/flash") %>
+
+  <div class="mb-4">
+    <h1 class="h3 fw-bold mb-1">
+      <i class="fa-solid fa-shield-halved text-success me-2"></i> Administrator Operations Console
+    </h1>
+    <p class="text-muted mb-0">Manage farmer/expert accounts, inspect service health, and broadcast regional advisories.</p>
+  </div>
+
+  <!-- System Health & Metrics -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-3">
+      <div class="stat-tile">
+        <div class="stat-icon <%= systemHealth.mongoConnected ? 'bg-mint-soft' : 'bg-red-soft' %>">
+          <i class="fa-solid fa-database"></i>
+        </div>
+        <div>
+          <div class="small text-muted">MongoDB Atlas / Local</div>
+          <div class="fw-bold"><%= systemHealth.mongoConnected ? "Connected" : "Offline" %></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="stat-tile">
+        <div class="stat-icon <%= systemHealth.aiServiceOnline ? 'bg-mint-soft' : 'bg-amber-soft' %>">
+          <i class="fa-solid fa-robot"></i>
+        </div>
+        <div>
+          <div class="small text-muted">Python FastAPI AI</div>
+          <div class="fw-bold"><%= systemHealth.aiServiceOnline ? "Online" : "Fallback Mode" %></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="stat-tile">
+        <div class="stat-icon bg-sky-soft"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+        <div>
+          <div class="small text-muted">Image Storage</div>
+          <div class="fw-bold"><%= systemHealth.cloudinaryActive ? "Cloudinary" : "Local /uploads" %></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="stat-tile">
+        <div class="stat-icon bg-amber-soft"><i class="fa-solid fa-chart-pie"></i></div>
+        <div>
+          <div class="small text-muted">Platform Activity</div>
+          <div class="fw-bold"><%= metrics.diagnosisCount %> Scans &middot; <%= metrics.fieldCount %> Fields</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="agri-card p-4 mb-4">
+        <h2 class="h5 fw-bold mb-3">Registered Users &amp; Access Control</h2>
+        <div class="table-responsive">
+          <table class="table align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Region</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% users.forEach((u) => { %>
+                <tr>
+                  <td class="fw-semibold"><%= u.name %></td>
+                  <td class="small"><%= u.email %></td>
+                  <td><span class="badge bg-secondary text-uppercase"><%= u.role %></span></td>
+                  <td class="small text-muted"><%= [u.district, u.state].filter(Boolean).join(", ") || "-" %></td>
+                  <td>
+                    <span class="badge <%= u.isActive ? 'bg-success' : 'bg-danger' %>">
+                      <%= u.isActive ? "Active" : "Suspended" %>
+                    </span>
+                  </td>
+                  <td>
+                    <% if (String(u._id) !== String(currentUser._id)) { %>
+                      <form action="/admin/users/<%= u._id %>/toggle" method="POST">
+                        <button type="submit" class="btn btn-sm btn-outline-secondary">
+                          <%= u.isActive ? "Suspend" : "Activate" %>
+                        </button>
+                      </form>
+                    <% } else { %>
+                      <span class="small text-muted">Current Admin</span>
+                    <% } %>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="agri-card p-4">
+        <h2 class="h5 fw-bold mb-3">Supported Crop &amp; Disease Reference Catalog</h2>
+        <div class="row g-3">
+          <% catalog.forEach((item) => { %>
+            <div class="col-md-6">
+              <div class="border rounded-3 p-3 h-100 bg-light">
+                <div class="fw-bold"><%= item.cropName %></div>
+                <small class="text-muted">Soils: <%= item.idealSoils.join(", ") %></small>
+                <ul class="small mt-2 mb-0 ps-3">
+                  <% item.diseases.forEach((dis) => { %>
+                    <li><strong><%= dis.name %></strong> (<%= dis.category %>)</li>
+                  <% }) %>
+                </ul>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="agri-card p-4">
+        <h2 class="h5 fw-bold mb-3">Broadcast Regional Alert</h2>
+        <form action="/admin/alerts" method="POST" class="row g-3">
+          <div class="col-12">
+            <label class="form-label fw-semibold">Target Audience</label>
+            <select name="targetRole" class="form-select">
+              <option value="all">All Active Accounts</option>
+              <option value="farmer">Farmers Only</option>
+              <option value="expert">Agricultural Experts Only</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold">Severity</label>
+            <select name="severity" class="form-select">
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+              <option value="critical">Critical</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold">Alert Title</label>
+            <input type="text" name="title" class="form-control" placeholder="e.g. Coastal Humidity Blight Advisory" required />
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold">Message</label>
+            <textarea name="message" class="form-control" rows="3" placeholder="Preventive scouting recommendation..." required></textarea>
+          </div>
+          <div class="col-12">
+            <button type="submit" class="btn btn-agri w-100">
+              <i class="fa-solid fa-bullhorn me-1"></i> Send Broadcast
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</main>
+
+<%- include("../partials/footer") %>

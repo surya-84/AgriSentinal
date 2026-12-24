@@ -1,0 +1,96 @@
+<%- include("partials/head") %>
+<%- include("partials/navbar") %>
+
+<main class="container py-4 py-lg-5">
+  <%- include("partials/flash") %>
+
+  <section class="agri-hero mb-5">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-8">
+        <span class="agri-pill mb-3">
+          <i class="fa-solid fa-satellite-dish text-warning"></i>
+           Early Crop Stress, Pest &amp; Disease Risk Intelligence
+        </span>
+        <h1 class="display-5 fw-bold mb-3">
+          Protect Every Acre Before Stress Spreads
+        </h1>
+        <p class="lead opacity-90 mb-4">
+          AgriSentinel AI combines AI-based crop image analysis, weather information, crop growth stages and farmer-reported symptoms to identify possible crop problems early. It also provides expert-verified advice and safe crop protection recommendations.
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+          <% if (currentUser) { %>
+            <a href="/dashboard" class="btn btn-warning btn-lg fw-bold px-4">
+              <i class="fa-solid fa-gauge-high me-2"></i> Open Command Dashboard
+            </a>
+            <a href="/diagnosis/new" class="btn btn-outline-light btn-lg px-4">
+              <i class="fa-solid fa-camera me-2"></i> Run Crop Scan
+            </a>
+          <% } else { %>
+            <a href="/login" class="btn btn-warning btn-lg fw-bold px-4">
+              <i class="fa-solid fa-right-to-bracket me-2"></i> Sign In / Demo Roles
+            </a>
+            <a href="/register" class="btn btn-outline-light btn-lg px-4">
+              <i class="fa-solid fa-user-plus me-2"></i> Register Farmer / Expert
+            </a>
+          <% } %>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="bg-white bg-opacity-10 rounded-4 p-4 border border-light border-opacity-25">
+          <h6 class="text-uppercase small fw-bold text-warning mb-3">Live Platform Details</h6>
+          <div class="d-flex justify-content-between py-2 border-bottom border-light border-opacity-10">
+            <span>Registered Fields</span>
+            <strong><%= stats.fieldCount %></strong>
+          </div>
+          <div class="d-flex justify-content-between py-2 border-bottom border-light border-opacity-10">
+            <span>Multimodal Screenings</span>
+            <strong><%= stats.diagnosisCount %></strong>
+          </div>
+          <div class="d-flex justify-content-between py-2 border-bottom border-light border-opacity-10">
+            <span>Mandi Commodity Feeds</span>
+            <strong><%= stats.marketCount %></strong>
+          </div>
+          <div class="d-flex justify-content-between pt-2">
+            <!-- <span>FastAPI AI Engine</span> -->
+            <!-- <span class="badge <%= stats.aiOnline ? 'bg-success' : 'bg-warning text-dark' %>">
+              <%= stats.aiOnline ? 'ONLINE (CV Active)' : 'NODE FALLBACK READY' %>
+            </span> -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="mb-5">
+    <div class="d-flex justify-content-between align-items-end mb-3">
+      <div>
+        <h2 class="h4 fw-bold mb-1">14-Module Intelligence Pipeline</h2>
+        <p class="text-muted mb-0">From blurry-image rejection to multimodal fusion, expert verification &amp; mandi economics.</p>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <% const modules = [
+        { icon: "fa-camera-retro", bg: "bg-mint-soft", title: "CV Quality Gate & Screening", desc: "Checks sharpness, brightness, contrast & leaf visibility before screening crop diseases." },
+        { icon: "fa-cloud-rain", bg: "bg-sky-soft", title: "Weather Risk Intelligence", desc: "Pulls 7-day historical & forecast Open-Meteo conditions to spot fungal & pest windows." },
+        { icon: "fa-brain", bg: "bg-amber-soft", title: "Multimodal Fusion & Uncertainty", desc: "Combines visual scores, weather & field symptoms with clear confidence & uncertainty metrics." },
+        { icon: "fa-user-doctor", bg: "bg-red-soft", title: "Expert Verification Loop", desc: "Sends unclear AI results to agricultural experts for checking and confirmation." },
+        { icon: "fa-earth-asia", bg: "bg-mint-soft", title: "Geospatial Outbreak Clusters", desc: "Plots GPS field alerts on Leaflet/OSM maps to prioritize regional scouting." },
+        { icon: "fa-indian-rupee-sign", bg: "bg-amber-soft", title: "Suitability & Mandi Prices", desc: "Matches soil, water & climate to profitable crops using AGMARKNET-style price trends." },
+      ]; %>
+      <% modules.forEach((m) => { %>
+        <div class="col-md-6 col-lg-4">
+          <div class="agri-card agri-card-hover p-4 h-100">
+            <div class="stat-icon <%= m.bg %> mb-3">
+              <i class="fa-solid <%= m.icon %>"></i>
+            </div>
+            <h5 class="fw-bold mb-2"><%= m.title %></h5>
+            <p class="text-muted small mb-0"><%= m.desc %></p>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  </section>
+</main>
+
+<%- include("partials/footer") %>

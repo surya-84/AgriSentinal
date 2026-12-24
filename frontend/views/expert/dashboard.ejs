@@ -1,0 +1,139 @@
+<%- include("../partials/head") %>
+<%- include("../partials/expertnavbar.ejs") %>
+
+<main class="container-fluid px-lg-4 py-4">
+ 
+
+  <div class="mb-4">
+    <h1 class="h3 fw-bold mb-1">
+      <i class="fa-solid fa-user-doctor text-primary me-2"></i> Agricultural Expert Verification Queue
+    </h1>
+    <p class="text-muted mb-0">Examine uncertain multimodal assessments, verify diagnoses, and publish expert IPM guidance.</p>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <h2 class="h5 fw-bold mb-3">Pending Uncertain Cases (<%= pending.length %>)</h2>
+      <% if (pending.length === 0) { %>
+        <div class="agri-card p-5 text-center text-muted">
+          All escalated diagnoses have been verified! No pending cases in queue.
+        </div>
+      <% } else { %>
+        <div class="d-grid gap-4">
+          <% pending.forEach((d) => { %>
+            <div class="agri-card p-4">
+              <div class="row g-4">
+                <div class="col-md-4">
+                  <img src="<%= d.image?.imageUrl || '/samples/yellow_curl_leaf.png' %>" alt="Case leaf" class="crop-thumb mb-2" />
+                  <div class="small text-muted">
+                    <strong>Quality:</strong> <%= d.image?.qualityMetrics?.overallQualityScore || 85 %>/100<br />
+                    <strong>Farmer:</strong> <%= d.farmer?.name %> (<%= d.field?.district %>)<br />
+                    <strong>Crop:</strong> <%= d.crop?.cropName %> &middot; <%= d.crop?.growthStage %>
+                  </div>
+                </div>
+                <div class="col-md-8">
+                  <div class="d-flex justify-content-between align-items-start mb-2">
+                    <div>
+                      <h5 class="fw-bold mb-0"><%= d.multimodalAssessment?.primaryCondition %></h5>
+                      <small class="text-muted">
+                        AI Confidence: <%= Math.round((d.multimodalAssessment?.confidenceScore || 0) * 100) %>% &middot;
+                        Weather Risk: <%= d.weatherRisk?.riskLevel %> (<%= d.weatherRisk?.riskScore %>/100)
+                      </small>
+                    </div>
+                    <span class="risk-badge risk-<%= (d.multimodalAssessment?.riskLevel || 'Moderate').toLowerCase() %>">
+                      <%= d.multimodalAssessment?.riskLevel %>
+                    </span>
+                  </div>
+
+                  <div class="bg-amber-soft rounded-3 p-2 px-3 small mb-3">
+                    <strong>Why Escalated:</strong>
+                    <%= (d.multimodalAssessment?.uncertaintyReasons || []).join(" ") %>
+                  </div>
+
+                  <div class="small mb-3">
+                    <strong>Farmer Symptoms:</strong> <%= (d.symptomQuestionnaire?.visibleSymptoms || []).join(", ") || "None" %>
+                    (<%= d.symptomQuestionnaire?.spreadPattern %>, <%= d.symptomQuestionnaire?.severitySelfReport %>)
+                  </div>
+
+                  <form action="/expert/review" method="POST" class="row g-2 border-top pt-3">
+                    <input type="hidden" name="diagnosisId" value="<%= d._id %>" />
+                    <div class="col-md-4">
+                      <label class="form-label small fw-semibold">Decision</label>
+                      <select name="action" class="form-select form-select-sm">
+                        <option value="confirmed">Confirm AI Diagnosis</option>
+                        <option value="corrected">Correct Diagnosis</option>
+                        <option value="needs_more_info">Request Better Photo</option>
+                      </select>
+                    </div>
+                    <div class="col-md-5">
+                      <label class="form-label small fw-semibold">Verified Condition</label>
+                      <input
+                        type="text"
+                        name="verifiedCondition"
+                        class="form-control form-control-sm"
+                        value="<%= d.aiScreening?.predictedCondition %>"
+                        required
+                      />
+                    </div>
+                    <div class="col-md-3">
+                      <label class="form-label small fw-semibold">Follow-Up (Days)</label>
+                      <input type="number" name="followUpDays" class="form-control form-control-sm" value="4" min="1" />
+                    </div>
+                    <div class="col-md-6">
+                      <input
+                        type="text"
+                        name="clinicalNotes"
+                        class="form-control form-control-sm"
+                        placeholder="Clinical notes for farmer..."
+                        required
+                      />
+                    </div>
+                    <div class="col-md-6">
+                      <input
+                        type="text"
+                        name="treatmentGuidance"
+                        class="form-control form-control-sm"
+                        placeholder="Specific IPM / treatment advice..."
+                      />
+                    </div>
+                    <div class="col-12 text-end mt-2">
+                      <button type="submit" class="btn btn-sm btn-agri px-3">
+                        <i class="fa-solid fa-check-double me-1"></i> Submit Verification
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      <% } %>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="agri-card p-4">
+        <h2 class="h5 fw-bold mb-3">Recently Verified Cases</h2>
+        <% if (reviewed.length === 0) { %>
+          <p class="small text-muted mb-0">No expert reviews submitted yet.</p>
+        <% } else { %>
+          <div class="d-grid gap-3">
+            <% reviewed.forEach((rev) => { %>
+              <div class="border rounded-3 p-3 bg-light">
+                <div class="d-flex justify-content-between small fw-bold">
+                  <span><%= rev.verifiedCondition %></span>
+                  <span class="badge bg-primary"><%= rev.action %></span>
+                </div>
+                <div class="small text-muted mt-1"><%= rev.clinicalNotes %></div>
+                <div class="small text-muted mt-1">
+                  By <%= rev.expert?.name || 'Expert' %> &middot; <%= new Date(rev.reviewedAt).toLocaleDateString() %>
+                </div>
+              </div>
+            <% }) %>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</main>
+
+<%- include("../partials/footer") %>

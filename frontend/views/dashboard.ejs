@@ -1,0 +1,235 @@
+<%- include("partials/head") %>
+<%- include("partials/navbar") %>
+
+<main class="container-fluid px-lg-4 py-4">
+  <%- include("partials/flash") %>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <h1 class="h3 fw-bold mb-1">Welcome back, <%= currentUser.name %></h1>
+      <p class="text-muted mb-0">
+        Role: <span class="fw-semibold text-capitalize"><%= currentUser.role %></span>
+        <% if (currentUser.district || currentUser.state) { %>
+          &middot; <i class="fa-solid fa-location-dot text-success"></i> <%= [currentUser.district, currentUser.state].filter(Boolean).join(", ") %>
+        <% } %>
+      </p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="/diagnosis/new" class="btn btn-agri">
+        <i class="fa-solid fa-camera me-1"></i> New Crop Screening
+      </a>
+      <a href="/fields" class="btn btn-outline-success">
+        <i class="fa-solid fa-plus me-1"></i> Register Field
+      </a>
+      <% if (currentUser.role === 'expert' || currentUser.role === 'admin') { %>
+        <a href="/expert" class="btn btn-warning fw-semibold">
+          <i class="fa-solid fa-user-doctor me-1"></i> Expert Queue (<%= pendingExpertCount %>)
+        </a>
+      <% } %>
+    </div>
+  </div>
+
+  <!-- KPI Summary Row -->
+  <div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+      <div class="stat-tile">
+        <div class="stat-icon bg-mint-soft"><i class="fa-solid fa-map-pin"></i></div>
+        <div>
+          <div class="text-muted small">Registered Fields</div>
+          <div class="h4 fw-bold mb-0"><%= fields.length %></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="stat-tile">
+        <div class="stat-icon bg-sky-soft"><i class="fa-solid fa-seedling"></i></div>
+        <div>
+          <div class="text-muted small">Tracked Crops</div>
+          <div class="h4 fw-bold mb-0"><%= crops.length %></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="stat-tile">
+        <div class="stat-icon bg-red-soft"><i class="fa-solid fa-triangle-exclamation"></i></div>
+        <div>
+          <div class="text-muted small">High / Critical Risks</div>
+          <div class="h4 fw-bold mb-0"><%= highRiskCount %></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="stat-tile">
+        <div class="stat-icon bg-amber-soft"><i class="fa-solid fa-user-clock"></i></div>
+        <div>
+          <div class="text-muted small">Pending Expert Review</div>
+          <div class="h4 fw-bold mb-0"><%= pendingExpertCount %></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Left Column: Recent Screenings & Active Crops -->
+    <div class="col-lg-8">
+      <div class="agri-card p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h5 fw-bold mb-0">
+            <i class="fa-solid fa-microscope text-success me-2"></i> Recent Crop-Health Screenings
+          </h2>
+          <a href="/diagnosis" class="btn btn-sm btn-outline-secondary">View All History</a>
+        </div>
+
+        <% if (recentDiagnoses.length === 0) { %>
+          <div class="text-center py-4 text-muted">
+            No crop diagnoses yet. <a href="/diagnosis/new" class="fw-semibold">Upload your first leaf photo</a>.
+          </div>
+        <% } else { %>
+          <div class="table-responsive">
+            <table class="table align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Photo</th>
+                  <th>Crop &amp; Field</th>
+                  <th>Primary Assessment</th>
+                  <th>Risk</th>
+                  <th>Status</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                <% recentDiagnoses.forEach((d) => { %>
+                  <% const risk = (d.multimodalAssessment?.riskLevel || 'Low').toLowerCase(); %>
+                  <tr>
+                    <td>
+                      <img
+                        src="<%= d.image?.imageUrl || '/samples/healthy_tomato.png' %>"
+                        alt="Crop sample"
+                        class="crop-thumb-sm"
+                      />
+                    </td>
+                    <td>
+                      <div class="fw-semibold"><%= d.crop?.cropName || 'Crop' %> (<%= d.crop?.growthStage || '-' %>)</div>
+                      <small class="text-muted"><%= d.field?.name || '-' %>, <%= d.field?.district || '' %></small>
+                    </td>
+                    <td>
+                      <div class="fw-semibold"><%= d.multimodalAssessment?.primaryCondition || d.aiScreening?.predictedCondition %></div>
+                      <small class="text-muted">Confidence: <%= Math.round((d.multimodalAssessment?.confidenceScore || 0) * 100) %>%</small>
+                    </td>
+                    <td>
+                      <span class="risk-badge risk-<%= risk %>"><%= d.multimodalAssessment?.riskLevel || 'Low' %></span>
+                    </td>
+                    <td>
+                      <% if (d.status === 'pending_expert') { %>
+                        <span class="badge bg-warning text-dark">Pending Expert</span>
+                      <% } else if (d.status === 'expert_verified') { %>
+                        <span class="badge bg-primary">Expert Verified</span>
+                      <% } else if (d.status === 'needs_better_image') { %>
+                        <span class="badge bg-danger">Re-upload Needed</span>
+                      <% } else { %>
+                        <span class="badge bg-success">Completed</span>
+                      <% } %>
+                    </td>
+                    <td class="text-end">
+                      <a href="/diagnosis/<%= d._id %>" class="btn btn-sm btn-outline-success">Inspect</a>
+                    </td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      </div>
+
+      <!-- Weather Snapshot -->
+      <div class="agri-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h5 fw-bold mb-0">
+            <i class="fa-solid fa-cloud-sun text-primary me-2"></i> Field Weather Intelligence
+          </h2>
+          <a href="/weather" class="btn btn-sm btn-outline-primary">Full 7-Day Forecast</a>
+        </div>
+        <% if (latestWeather.length === 0) { %>
+          <p class="text-muted mb-0">Register a field with GPS coordinates to view live Open-Meteo weather risks.</p>
+        <% } else { %>
+          <div class="row g-3">
+            <% latestWeather.forEach((wx) => { %>
+              <div class="col-md-4">
+                <div class="border rounded-3 p-3 h-100 bg-light">
+                  <div class="fw-bold mb-1"><%= wx.field?.name || 'Field' %></div>
+                  <div class="small text-muted mb-2"><%= wx.current?.conditionLabel %></div>
+                  <div class="d-flex justify-content-between small">
+                    <span><i class="fa-solid fa-temperature-half text-danger"></i> <%= wx.current?.temperatureC %>°C</span>
+                    <span><i class="fa-solid fa-droplet text-primary"></i> <%= wx.current?.humidityPct %>% RH</span>
+                    <span><i class="fa-solid fa-cloud-rain text-info"></i> <%= wx.current?.precipitationMm %> mm</span>
+                  </div>
+                  <div class="mt-2 pt-2 border-top d-flex justify-content-between align-items-center">
+                    <span class="small">Weather Risk</span>
+                    <span class="risk-badge risk-<%= (wx.riskLevel || 'Low').toLowerCase() %>"><%= wx.riskLevel %> (<%= wx.diseaseRiskIndex %>)</span>
+                  </div>
+                </div>
+              </div>
+            <% }) %>
+          </div>
+        <% } %>
+      </div>
+    </div>
+
+    <!-- Right Column: Alerts & Mandi Highlights -->
+    <div class="col-lg-4">
+      <div class="agri-card p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h5 fw-bold mb-0">
+            <i class="fa-solid fa-bell text-warning me-2"></i> Active Alerts
+          </h2>
+          <a href="/alerts" class="small fw-semibold">All Alerts</a>
+        </div>
+        <% if (alerts.length === 0) { %>
+          <p class="text-muted small mb-0">No active alerts.</p>
+        <% } else { %>
+          <div class="d-grid gap-2">
+            <% alerts.forEach((a) => { %>
+              <a href="<%= a.actionUrl || '/alerts' %>" class="text-decoration-none p-3 rounded-3 border <%= a.isRead ? 'bg-white' : 'bg-warning bg-opacity-10 border-warning' %>">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <strong class="text-dark small"><%= a.title %></strong>
+                  <span class="badge <%= a.severity === 'critical' ? 'bg-danger' : a.severity === 'high' ? 'bg-warning text-dark' : 'bg-secondary' %>">
+                    <%= a.severity %>
+                  </span>
+                </div>
+                <div class="text-muted small"><%= a.message %></div>
+              </a>
+            <% }) %>
+          </div>
+        <% } %>
+      </div>
+
+      <div class="agri-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h5 fw-bold mb-0">
+            <i class="fa-solid fa-indian-rupee-sign text-success me-2"></i> Mandi Pulse
+          </h2>
+          <a href="/market" class="small fw-semibold">Explore Mandis</a>
+        </div>
+        <div class="d-grid gap-2">
+          <% topMarket.forEach((m) => { %>
+            <div class="d-flex justify-content-between align-items-center border-bottom pb-2">
+              <div>
+                <div class="fw-semibold"><%= m.commodity %></div>
+                <small class="text-muted"><%= m.mandiName %></small>
+              </div>
+              <div class="text-end">
+                <div class="fw-bold">&#8377;<%= m.modalPrice %></div>
+                <small class="<%= m.trend === 'up' ? 'text-success' : m.trend === 'down' ? 'text-danger' : 'text-muted' %>">
+                  <i class="fa-solid fa-arrow-<%= m.trend === 'up' ? 'up' : m.trend === 'down' ? 'down' : 'right' %>"></i>
+                  <%= m.changePct %>%
+                </small>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<%- include("partials/footer") %>

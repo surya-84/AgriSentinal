@@ -1,0 +1,143 @@
+<%- include("../partials/head") %>
+<%- include("../partials/navbar") %>
+
+<main class="container-fluid px-lg-4 py-4">
+  <%- include("../partials/flash") %>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <h1 class="h3 fw-bold mb-1">Weather Intelligence &amp; Disease Risk</h1>
+      <p class="text-muted mb-0">7-day historical &amp; 7-day forecast meteorology powered by Open-Meteo.</p>
+    </div>
+
+    <% if (fields.length > 0) { %>
+      <div class="d-flex gap-2 align-items-center">
+        <form action="/weather" method="GET" class="d-flex gap-2">
+          <select name="fieldId" class="form-select" onchange="this.form.submit()">
+            <% fields.forEach((f) => { %>
+              <option value="<%= f._id %>" <%= String(selectedField?._id) === String(f._id) ? "selected" : "" %>>
+                <%= f.name %> (<%= f.district %>)
+              </option>
+            <% }) %>
+          </select>
+        </form>
+        <form action="/weather/<%= selectedField._id %>/refresh" method="POST">
+          <button type="submit" class="btn btn-outline-primary">
+            <i class="fa-solid fa-rotate me-1"></i> Sync Live
+          </button>
+        </form>
+      </div>
+    <% } %>
+  </div>
+
+  <% if (!selectedField || !weather) { %>
+    <div class="agri-card p-5 text-center text-muted">
+      Register a field with GPS coordinates to view live Open-Meteo forecasts. <a href="/fields">Add Field</a>.
+    </div>
+  <% } else { %>
+    <div class="row g-4 mb-4">
+      <div class="col-lg-5">
+        <div class="agri-card p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+              <h2 class="h5 fw-bold mb-0"><%= selectedField.name %></h2>
+              <small class="text-muted"><%= weather.current?.conditionLabel %> &middot; Source: <%= weather.source %></small>
+            </div>
+            <span class="risk-badge risk-<%= (weather.riskLevel || 'Low').toLowerCase() %>">
+              <%= weather.riskLevel %> (<%= weather.diseaseRiskIndex %>/100)
+            </span>
+          </div>
+
+          <div class="row g-3 text-center my-2">
+            <div class="col-4 bg-light rounded-3 p-3">
+              <i class="fa-solid fa-temperature-half text-danger fs-4 mb-1"></i>
+              <div class="h5 fw-bold mb-0"><%= weather.current?.temperatureC %>°C</div>
+              <small class="text-muted">Temperature</small>
+            </div>
+            <div class="col-4 bg-light rounded-3 p-3">
+              <i class="fa-solid fa-droplet text-primary fs-4 mb-1"></i>
+              <div class="h5 fw-bold mb-0"><%= weather.current?.humidityPct %>%</div>
+              <small class="text-muted">Humidity</small>
+            </div>
+            <div class="col-4 bg-light rounded-3 p-3">
+              <i class="fa-solid fa-cloud-rain text-info fs-4 mb-1"></i>
+              <div class="h5 fw-bold mb-0"><%= weather.current?.precipitationMm %> mm</div>
+              <small class="text-muted">Precipitation</small>
+            </div>
+          </div>
+
+          <h6 class="small fw-bold text-uppercase text-muted mt-3">Environmental Disease Drivers</h6>
+          <ul class="small mb-0">
+            <% (weather.riskDrivers || []).forEach((drv) => { %>
+              <li><%= drv %></li>
+            <% }) %>
+          </ul>
+        </div>
+      </div>
+
+      <div class="col-lg-7">
+        <div class="agri-card p-4 h-100">
+          <h2 class="h5 fw-bold mb-3">7-Day Forecast &amp; Pathogen Moisture Trend</h2>
+          <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Date</th>
+                  <th>Min / Max Temp</th>
+                  <th>Mean Humidity</th>
+                  <th>Rain</th>
+                  <th>Wind Max</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% (weather.forecast7d || []).forEach((day) => { %>
+                  <tr>
+                    <td class="fw-semibold"><%= day.date %></td>
+                    <td><%= day.tempMin %>°C / <strong><%= day.tempMax %>°C</strong></td>
+                    <td>
+                      <span class="badge <%= day.humidityMean >= 80 ? 'bg-danger-subtle text-danger' : 'bg-light text-dark' %>">
+                        <%= day.humidityMean %>%
+                      </span>
+                    </td>
+                    <td><%= day.precipitationMm %> mm</td>
+                    <td><%= day.windMaxKmh %> km/h</td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="agri-card p-4">
+      <h2 class="h5 fw-bold mb-3">Past 7 Days Historical Weather Context</h2>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Date</th>
+              <th>Min / Max Temp</th>
+              <th>Mean Humidity</th>
+              <th>Precipitation</th>
+              <th>Wind Max</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% (weather.historical7d || []).forEach((day) => { %>
+              <tr>
+                <td><%= day.date %></td>
+                <td><%= day.tempMin %>°C / <%= day.tempMax %>°C</td>
+                <td><%= day.humidityMean %>%</td>
+                <td><%= day.precipitationMm %> mm</td>
+                <td><%= day.windMaxKmh %> km/h</td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  <% } %>
+</main>
+
+<%- include("../partials/footer") %>

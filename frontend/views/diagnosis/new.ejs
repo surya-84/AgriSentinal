@@ -1,0 +1,185 @@
+<%- include("../partials/head") %>
+<%- include("../partials/navbar") %>
+
+<main class="container py-4">
+  <%- include("../partials/flash") %>
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h1 class="h3 fw-bold mb-1">
+        <i class="fa-solid fa-microscope text-success me-2"></i>
+        <%= followUpOf ? "Follow-Up Crop Health Screening" : "AI Crop Disease & Stress Screening" %>
+      </h1>
+      <p class="text-muted mb-0">
+        Upload a clear leaf photo and field observations. Our CV quality gate, Open-Meteo weather engine &amp; multimodal model evaluate risk together.
+      </p>
+    </div>
+    <a href="/diagnosis" class="btn btn-outline-secondary">History Log</a>
+  </div>
+
+  <% if (rejectedDiagnosis) { %>
+    <div class="alert alert-danger border-0 shadow-sm p-4 mb-4">
+      <div class="row align-items-center g-3">
+        <div class="col-md-2 text-center">
+          <img src="<%= rejectedDiagnosis.imageUrl %>" alt="Rejected upload" class="img-fluid rounded border" style="max-height: 110px;" />
+        </div>
+        <div class="col-md-10">
+          <h5 class="fw-bold mb-1">
+            <i class="fa-solid fa-camera-rotate me-2"></i> Image Quality Validation Failed — Please Re-upload
+          </h5>
+          <p class="mb-2 small">
+            Quality Score: <strong><%= rejectedDiagnosis.qualityMetrics.overallQualityScore %>/100</strong>
+            (Resolution: <%= rejectedDiagnosis.qualityMetrics.width %>&times;<%= rejectedDiagnosis.qualityMetrics.height %>px,
+            Sharpness: <%= rejectedDiagnosis.qualityMetrics.blurScore %>,
+            Brightness: <%= rejectedDiagnosis.qualityMetrics.brightnessScore %>).
+          </p>
+          <ul class="mb-0 small">
+            <% rejectedDiagnosis.qualityMetrics.rejectionReasons.forEach((reason) => { %>
+              <li><%= reason %></li>
+            <% }) %>
+          </ul>
+        </div>
+      </div>
+    </div>
+  <% } %>
+
+  <% if (crops.length === 0) { %>
+    <div class="agri-card p-5 text-center">
+      <h5 class="fw-bold">No Crops Registered</h5>
+      <p class="text-muted">Register a field and crop first so weather and growth stage context can be linked automatically.</p>
+      <a href="/crops" class="btn btn-agri">Register Crop</a>
+    </div>
+  <% } else { %>
+    <form action="/diagnosis/analyze" method="POST" enctype="multipart/form-data" class="row g-4">
+      <input type="hidden" name="fieldId" id="diagnosisFieldId" value="" />
+      <input type="hidden" name="followUpOf" value="<%= followUpOf %>" />
+      <input type="hidden" name="sampleImage" id="sampleImageInput" value="" />
+
+      <div class="col-lg-6">
+        <div class="agri-card p-4 h-100">
+          <h2 class="h5 fw-bold mb-3">1. Select Crop &amp; Upload Photograph</h2>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Target Crop &amp; Field</label>
+            <select class="form-select" name="cropId" id="diagnosisCropSelect" required>
+              <% crops.forEach((c) => { %>
+                <option
+                  value="<%= c._id %>"
+                  data-field-id="<%= c.field?._id %>"
+                  <%= String(preselectedCropId) === String(c._id) ? "selected" : "" %>
+                >
+                  <%= c.cropName %> (<%= c.growthStage %>) &mdash; <%= c.field?.name || 'Field' %>
+                </option>
+              <% }) %>
+            </select>
+          </div>
+
+          <div id="cropUploadZone" class="upload-zone mb-3">
+            <i class="fa-solid fa-cloud-arrow-up fa-2x text-success mb-2"></i>
+            <div class="fw-semibold">Drop crop leaf photo here or click to browse</div>
+            <div class="small text-muted">Supports JPEG, PNG, WEBP up to 8 MB (min 224&times;224px, natural light)</div>
+            <input type="file" name="cropImage" id="cropImageInput" accept="image/jpeg,image/png,image/webp" class="d-none" />
+          </div>
+
+          <div id="cropPreviewWrap" class="d-none mb-3 text-center">
+            <img id="cropPreviewImg" src="" alt="Preview" class="crop-thumb mb-2" style="max-height: 220px;" />
+            <div id="cropPreviewMeta" class="small text-success fw-semibold"></div>
+          </div>
+
+          <div class="border-top pt-3 mt-3">
+            <div class="small fw-semibold text-muted mb-2">
+              <i class="fa-solid fa-vial me-1"></i> Or test instantly with built-in leaf samples (including a blurry quality-gate test):
+            </div>
+            <div class="row g-2">
+              <% const samples = [
+                { file: "late_blight_leaf.png", label: "Blight Leaf" },
+                { file: "yellow_curl_leaf.png", label: "Yellow Curl" },
+                { file: "healthy_tomato.png", label: "Healthy Leaf" },
+                { file: "blurry_dark_sample.png", label: "Blurry/Dark Test" },
+              ]; %>
+              <% samples.forEach((s) => { %>
+                <div class="col-3">
+                  <div class="sample-chip text-center" data-sample-name="<%= s.file %>" data-sample-url="/samples/<%= s.file %>">
+                    <img src="/samples/<%= s.file %>" alt="<%= s.label %>" class="img-fluid rounded mb-1" style="height: 46px; object-fit: cover;" />
+                    <div style="font-size: 0.72rem;" class="fw-semibold text-truncate"><%= s.label %></div>
+                  </div>
+                </div>
+              <% }) %>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="agri-card p-4 h-100">
+          <h2 class="h5 fw-bold mb-3">2. Farmer Symptom Questionnaire</h2>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Affected Plant Parts</label>
+            <div class="row g-2">
+              <% plantPartOptions.forEach((part, idx) => { %>
+                <div class="col-6">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="affectedParts" value="<%= part %>" id="part_<%= idx %>" <%= idx === 0 ? "checked" : "" %> />
+                    <label class="form-check-label small" for="part_<%= idx %>"><%= part %></label>
+                  </div>
+                </div>
+              <% }) %>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Visible Symptoms Observed</label>
+            <div class="row g-2">
+              <% symptomOptions.forEach((sym, idx) => { %>
+                <div class="col-md-6">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="visibleSymptoms" value="<%= sym %>" id="sym_<%= idx %>" />
+                    <label class="form-check-label small" for="sym_<%= idx %>"><%= sym %></label>
+                  </div>
+                </div>
+              <% }) %>
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Duration (Days)</label>
+              <input type="number" min="0" max="120" class="form-control" name="durationDays" value="3" />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Spread Pattern</label>
+              <select class="form-select" name="spreadPattern">
+                <option value="Isolated Plants">Isolated Plants</option>
+                <option value="Cluster / Patch" selected>Cluster / Patch</option>
+                <option value="Field Edge">Field Edge</option>
+                <option value="Widespread">Widespread</option>
+                <option value="None Observed">None Observed</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Self Severity</label>
+              <select class="form-select" name="severitySelfReport">
+                <option value="None">None</option>
+                <option value="Mild" selected>Mild</option>
+                <option value="Moderate">Moderate</option>
+                <option value="Severe">Severe</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Additional Field Observations</label>
+            <textarea class="form-control" name="farmerNotes" rows="2" placeholder="Recent spray history, morning fog, pest sightings..."></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-agri btn-lg w-100">
+            <i class="fa-solid fa-wand-magic-sparkles me-2"></i> Run Multimodal Crop Risk Analysis
+          </button>
+        </div>
+      </div>
+    </form>
+  <% } %>
+</main>
+
+<%- include("../partials/footer") %>

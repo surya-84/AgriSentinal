@@ -1,0 +1,148 @@
+<%- include("../partials/head") %>
+<%- include("../partials/navbar") %>
+
+<main class="container-fluid px-lg-4 py-4">
+  <%- include("../partials/flash") %>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+      <a href="/fields" class="small text-muted text-decoration-none"><i class="fa-solid fa-arrow-left me-1"></i> All Fields</a>
+      <h1 class="h3 fw-bold mb-0 mt-1"><%= field.name %></h1>
+      <p class="text-muted mb-0">
+        <%= [field.village, field.district, field.state].filter(Boolean).join(", ") %> &middot;
+        GPS <code><%= field.latitude.toFixed(4) %>, <%= field.longitude.toFixed(4) %></code>
+      </p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="/suitability?fieldId=<%= field._id %>" class="btn btn-outline-success">
+        <i class="fa-solid fa-chart-line me-1"></i> Crop Suitability
+      </a>
+      <form action="/fields/<%= field._id %>?_method=DELETE" method="POST" onsubmit="return confirm('Delete this field and its crops?')">
+        <button type="submit" class="btn btn-outline-danger"><i class="fa-solid fa-trash me-1"></i> Delete</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="agri-card p-4 mb-4">
+        <h2 class="h5 fw-bold mb-3">Field Soil &amp; Irrigation Profile</h2>
+        <form action="/fields/<%= field._id %>?_method=PUT" method="POST" class="row g-3">
+          <div class="col-12">
+            <label class="form-label fw-semibold">Field Name</label>
+            <input type="text" class="form-control" name="name" value="<%= field.name %>" required />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Area (Acres)</label>
+            <input type="number" step="0.1" class="form-control" name="areaAcres" value="<%= field.areaAcres %>" required />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Soil pH</label>
+            <input type="number" step="0.1" class="form-control" name="soilPh" value="<%= field.soilPh || 6.8 %>" />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Irrigation Method</label>
+            <select class="form-select" name="irrigationMethod">
+              <% ["Drip", "Sprinkler", "Canal", "Borewell / Flood", "Rainfed"].forEach((m) => { %>
+                <option value="<%= m %>" <%= field.irrigationMethod === m ? "selected" : "" %>><%= m %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Water Availability</label>
+            <select class="form-select" name="waterAvailability">
+              <% ["Low", "Moderate", "High"].forEach((w) => { %>
+                <option value="<%= w %>" <%= field.waterAvailability === w ? "selected" : "" %>><%= w %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="col-12">
+            <button type="submit" class="btn btn-agri w-100">Update Field Details</button>
+          </div>
+        </form>
+      </div>
+
+      <% if (weather) { %>
+        <div class="agri-card p-4">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h2 class="h5 fw-bold mb-0">Current Field Weather</h2>
+            <span class="risk-badge risk-<%= (weather.riskLevel || 'Low').toLowerCase() %>"><%= weather.riskLevel %> Risk</span>
+          </div>
+          <div class="row g-2 my-2 text-center">
+            <div class="col-4 bg-light p-2 rounded">
+              <div class="small text-muted">Temp</div>
+              <strong><%= weather.current?.temperatureC %>°C</strong>
+            </div>
+            <div class="col-4 bg-light p-2 rounded">
+              <div class="small text-muted">Humidity</div>
+              <strong><%= weather.current?.humidityPct %>%</strong>
+            </div>
+            <div class="col-4 bg-light p-2 rounded">
+              <div class="small text-muted">Rain</div>
+              <strong><%= weather.current?.precipitationMm %> mm</strong>
+            </div>
+          </div>
+          <a href="/weather?fieldId=<%= field._id %>" class="btn btn-sm btn-outline-primary w-100 mt-2">
+            View 7-Day Historical &amp; Forecast
+          </a>
+        </div>
+      <% } %>
+    </div>
+
+    <div class="col-lg-7">
+      <div class="agri-card p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h5 fw-bold mb-0">Crops Grown Here</h2>
+          <a href="/crops" class="btn btn-sm btn-outline-success">Manage Crops</a>
+        </div>
+        <% if (crops.length === 0) { %>
+          <p class="text-muted mb-0">No crops added to this field yet.</p>
+        <% } else { %>
+          <div class="row g-3">
+            <% crops.forEach((c) => { %>
+              <div class="col-md-6">
+                <div class="border rounded-3 p-3">
+                  <div class="d-flex justify-content-between">
+                    <strong><%= c.cropName %></strong>
+                    <span class="badge bg-success-subtle text-success"><%= c.growthStage %></span>
+                  </div>
+                  <div class="small text-muted mt-1"><%= c.variety %> &middot; <%= c.season %></div>
+                  <div class="mt-2 d-flex justify-content-between align-items-center">
+                    <span class="small">Health: <strong><%= c.healthStatus %></strong></span>
+                    <a href="/diagnosis/new?cropId=<%= c._id %>" class="btn btn-sm btn-agri">Scan Crop</a>
+                  </div>
+                </div>
+              </div>
+            <% }) %>
+          </div>
+        <% } %>
+      </div>
+
+      <div class="agri-card p-4">
+        <h2 class="h5 fw-bold mb-3">Screening History on This Field</h2>
+        <% if (diagnoses.length === 0) { %>
+          <p class="text-muted mb-0">No crop screenings recorded for this field yet.</p>
+        <% } else { %>
+          <div class="list-group list-group-flush">
+            <% diagnoses.forEach((d) => { %>
+              <a href="/diagnosis/<%= d._id %>" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center px-0">
+                <div class="d-flex align-items-center gap-3">
+                  <img src="<%= d.image?.imageUrl || '/samples/healthy_tomato.png' %>" alt="Crop" class="crop-thumb-sm" />
+                  <div>
+                    <div class="fw-semibold"><%= d.multimodalAssessment?.primaryCondition || d.aiScreening?.predictedCondition %></div>
+                    <small class="text-muted"><%= d.crop?.cropName %> &middot; <%= new Date(d.createdAt).toLocaleDateString() %></small>
+                  </div>
+                </div>
+                <span class="risk-badge risk-<%= (d.multimodalAssessment?.riskLevel || 'Low').toLowerCase() %>">
+                  <%= d.multimodalAssessment?.riskLevel || 'Low' %>
+                </span>
+              </a>
+            <% }) %>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</main>
+
+<%- include("../partials/footer") %>

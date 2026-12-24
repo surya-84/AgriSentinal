@@ -1,0 +1,49 @@
+<%- include("../partials/head") %>
+<%- include("../partials/navbar") %>
+
+<main class="container py-4">
+  <%- include("../partials/flash") %>
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h1 class="h3 fw-bold mb-1">Notifications &amp; Crop-Health Alerts</h1>
+      <p class="text-muted mb-0">Weather risks, expert verification updates, and geospatial warnings.</p>
+    </div>
+    <form action="/alerts/read-all" method="POST">
+      <button type="submit" class="btn btn-outline-success btn-sm">
+        <i class="fa-solid fa-check-double me-1"></i> Mark All Read
+      </button>
+    </form>
+  </div>
+
+  <div class="agri-card p-4">
+    <% if (alerts.length === 0) { %>
+      <p class="text-muted mb-0 text-center py-4">You are all caught up — no notifications right now.</p>
+    <% } else { %>
+      <div class="d-grid gap-3">
+        <% alerts.forEach((a) => { %>
+          <div class="border rounded-3 p-3 d-flex justify-content-between align-items-start gap-3 <%= a.isRead ? 'bg-white' : 'bg-warning bg-opacity-10 border-warning' %>">
+            <div>
+              <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="badge <%= a.severity === 'critical' ? 'bg-danger' : a.severity === 'high' ? 'bg-warning text-dark' : 'bg-secondary' %>">
+                  <%= a.severity %>
+                </span>
+                <strong><%= a.title %></strong>
+                <small class="text-muted"><%= new Date(a.createdAt).toLocaleString() %></small>
+              </div>
+              <div class="small text-muted mb-2"><%= a.message %></div>
+              <a href="<%= a.actionUrl || '/dashboard' %>" class="small fw-semibold text-success">Open Related View &rarr;</a>
+            </div>
+            <% if (!a.isRead) { %>
+              <form action="/alerts/<%= a._id %>/read" method="POST">
+                <button type="submit" class="btn btn-sm btn-outline-secondary">Mark Read</button>
+              </form>
+            <% } %>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+</main>
+
+<%- include("../partials/footer") %>

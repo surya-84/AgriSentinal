@@ -1,0 +1,237 @@
+<%- include("../partials/head") %>
+<%- include("../partials/navbar") %>
+
+<main class="container-fluid px-lg-4 py-4">
+  <%- include("../partials/flash") %>
+
+  <% const mm = diagnosis.multimodalAssessment || {}; %>
+  <% const risk = (mm.riskLevel || "Low").toLowerCase(); %>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+      <a href="/diagnosis" class="small text-muted text-decoration-none"><i class="fa-solid fa-arrow-left me-1"></i> Screening History</a>
+      <h1 class="h3 fw-bold mb-1 mt-1">
+        <%= mm.primaryCondition || diagnosis.aiScreening?.predictedCondition %>
+      </h1>
+      <p class="text-muted mb-0">
+        <strong><%= diagnosis.crop?.cropName %></strong> (<%= diagnosis.crop?.growthStage %>) &middot;
+        <%= diagnosis.field?.name %> (<%= diagnosis.field?.district %>, <%= diagnosis.field?.state %>) &middot;
+        Assessed <%= new Date(diagnosis.createdAt).toLocaleString() %>
+      </p>
+    </div>
+    <div class="d-flex gap-2 align-items-center">
+      <span class="risk-badge risk-<%= risk %> fs-6 px-3 py-2">
+        <%= mm.riskLevel || "Low" %> Risk (<%= mm.overallRiskScore || 0 %>/100)
+      </span>
+      <a href="/diagnosis/new?cropId=<%= diagnosis.crop?._id %>&followUpOf=<%= diagnosis._id %>" class="btn btn-agri">
+        <i class="fa-solid fa-camera-rotate me-1"></i> Upload Follow-Up Photo
+      </a>
+    </div>
+  </div>
+
+  <% if (diagnosis.status === "pending_expert") { %>
+    <div class="alert alert-warning border-0 shadow-sm mb-4">
+      <i class="fa-solid fa-user-doctor me-2"></i>
+      <strong>Forwarded for Agricultural Expert Verification:</strong>
+      Confidence is <%= Math.round((mm.confidenceScore || 0) * 100) %>% (Uncertainty <%= Math.round((mm.uncertaintyScore || 0) * 100) %>%).
+      An agronomist is reviewing this assessment before aggressive treatment is recommended.
+    </div>
+  <% } else if (diagnosis.status === "expert_verified") { %>
+    <div class="alert alert-primary border-0 shadow-sm mb-4">
+      <i class="fa-solid fa-circle-check me-2"></i>
+      <strong>Expert Verified Diagnosis:</strong> Confirmed as <strong><%= diagnosis.finalVerifiedCondition %></strong>.
+    </div>
+  <% } %>
+
+  <div class="row g-4">
+    <!-- Left Column: Image + Quality Metrics + CV Output -->
+    <div class="col-lg-4">
+      <div class="agri-card p-4 mb-4">
+        <h2 class="h6 fw-bold text-uppercase text-muted mb-3">Uploaded Leaf Sample &amp; CV Quality</h2>
+        <img
+          src="<%= diagnosis.image?.imageUrl || '/samples/healthy_tomato.png' %>"
+          alt="Crop screening photo"
+          class="crop-thumb mb-3"
+          style="height: 230px;"
+        />
+        <% const q = diagnosis.image?.qualityMetrics || {}; %>
+        <div class="d-flex justify-content-between small mb-1">
+          <span>Overall Quality Score</span>
+          <strong><%= q.overallQualityScore || 0 %>/100</strong>
+        </div>
+        <div class="evidence-track mb-3">
+          <div class="evidence-fill" style="width: <%= q.overallQualityScore || 0 %>%;"></div>
+        </div>
+        <div class="row g-2 small text-muted">
+          <div class="col-6">Resolution: <strong><%= q.width %>&times;<%= q.height %></strong></div>
+          <div class="col-6">Sharpness: <strong><%= q.blurScore %></strong></div>
+          <div class="col-6">Brightness: <strong><%= q.brightnessScore %></strong></div>
+          <div class="col-6">Leaf Vis.: <strong><%= q.leafVisibilityScore %>%</strong></div>
+        </div>
+      </div>
+
+      <div class="agri-card p-4">
+        <h2 class="h6 fw-bold text-uppercase text-muted mb-3">Visual Disease Screening Candidates</h2>
+        <% (diagnosis.aiScreening?.topPredictions || []).forEach((pred) => { %>
+          <div class="mb-3">
+            <div class="d-flex justify-content-between small mb-1">
+              <span class="fw-semibold"><%= pred.condition %></span>
+              <span><%= Math.round((pred.probability || 0) * 100) %>%</span>
+            </div>
+            <div class="evidence-track">
+              <div class="evidence-fill" style="width: <%= Math.round((pred.probability || 0) * 100) %>%;"></div>
+            </div>
+          </div>
+        <% }) %>
+        <div class="small text-muted mt-2">
+          Engine: <code><%= diagnosis.aiScreening?.engine || "python-fastapi-cv" %></code>
+        </div>
+      </div>
+    </div>
+
+    <!-- Middle Column: Multimodal Fusion, Weather Risk & Expert Reviews -->
+    <div class="col-lg-4">
+      <div class="agri-card p-4 mb-4">
+        <h2 class="h5 fw-bold mb-2">Multimodal Evidence &amp; Uncertainty</h2>
+        <p class="small text-muted mb-3"><%= mm.explanation %></p>
+
+        <div class="row g-2 text-center mb-3">
+          <div class="col-6 bg-light rounded p-2">
+            <div class="small text-muted">Confidence</div>
+            <div class="h5 fw-bold text-success mb-0"><%= Math.round((mm.confidenceScore || 0) * 100) %>%</div>
+          </div>
+          <div class="col-6 bg-light rounded p-2">
+            <div class="small text-muted">Uncertainty</div>
+            <div class="h5 fw-bold text-warning mb-0"><%= Math.round((mm.uncertaintyScore || 0) * 100) %>%</div>
+          </div>
+        </div>
+
+        <% if (mm.uncertaintyReasons && mm.uncertaintyReasons.length > 0) { %>
+          <div class="bg-amber-soft rounded-3 p-3 mb-3 small">
+            <strong class="d-block mb-1"><i class="fa-solid fa-circle-info me-1"></i> Uncertainty Flags:</strong>
+            <ul class="mb-0 ps-3">
+              <% mm.uncertaintyReasons.forEach((r) => { %>
+                <li><%= r %></li>
+              <% }) %>
+            </ul>
+          </div>
+        <% } %>
+
+        <h6 class="small fw-bold text-uppercase text-muted mt-3">Modality Breakdown</h6>
+        <div class="d-grid gap-2">
+          <% (mm.evidenceBreakdown || []).forEach((ev) => { %>
+            <div class="border rounded-3 p-2 bg-light">
+              <div class="d-flex justify-content-between small fw-semibold">
+                <span><%= ev.modality %></span>
+                <span class="text-success">Weight <%= Math.round((ev.weight || 0) * 100) %>%</span>
+              </div>
+              <div class="small text-muted"><%= ev.signal %></div>
+            </div>
+          <% }) %>
+        </div>
+      </div>
+
+      <div class="agri-card p-4">
+        <h2 class="h5 fw-bold mb-2">Weather &amp; Symptom Context</h2>
+        <div class="small mb-2">
+          <strong>Weather Risk:</strong>
+          <span class="risk-badge risk-<%= (diagnosis.weatherRisk?.riskLevel || 'Low').toLowerCase() %>">
+            <%= diagnosis.weatherRisk?.riskLevel %> (<%= diagnosis.weatherRisk?.riskScore %>/100)
+          </span>
+        </div>
+        <p class="small text-muted"><%= diagnosis.weatherRisk?.summary %></p>
+        <hr />
+        <div class="small">
+          <div><strong>Affected Parts:</strong> <%= (diagnosis.symptomQuestionnaire?.affectedParts || []).join(", ") || "N/A" %></div>
+          <div><strong>Observed Symptoms:</strong> <%= (diagnosis.symptomQuestionnaire?.visibleSymptoms || []).join(", ") || "None" %></div>
+          <div><strong>Spread / Duration:</strong> <%= diagnosis.symptomQuestionnaire?.spreadPattern %> (<%= diagnosis.symptomQuestionnaire?.durationDays %> days)</div>
+          <% if (diagnosis.symptomQuestionnaire?.farmerNotes) { %>
+            <div class="mt-1 fst-italic text-muted">"<%= diagnosis.symptomQuestionnaire.farmerNotes %>"</div>
+          <% } %>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: IPM Advisory, Expert Review & Follow-ups -->
+    <div class="col-lg-4">
+      <% if (advisory) { %>
+        <div class="agri-card p-4 mb-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h5 fw-bold mb-0">
+              <i class="fa-solid fa-kit-medical text-success me-2"></i> IPM Advisory Plan
+            </h2>
+            <span class="badge bg-success-subtle text-success"><%= advisory.generatedBy %></span>
+          </div>
+
+          <div class="mb-2">
+            <strong class="small text-uppercase text-muted">Field Inspection</strong>
+            <ul class="small mb-2">
+              <% advisory.ipmPlan.immediateInspection.forEach((item) => { %><li><%= item %></li><% }) %>
+            </ul>
+          </div>
+          <div class="mb-2">
+            <strong class="small text-uppercase text-muted">Cultural Practices</strong>
+            <ul class="small mb-2">
+              <% advisory.ipmPlan.culturalPractices.forEach((item) => { %><li><%= item %></li><% }) %>
+            </ul>
+          </div>
+          <div class="mb-2">
+            <strong class="small text-uppercase text-muted">Biological Management</strong>
+            <ul class="small mb-2">
+              <% advisory.ipmPlan.biologicalControls.forEach((item) => { %><li><%= item %></li><% }) %>
+            </ul>
+          </div>
+          <div class="mb-2">
+            <strong class="small text-uppercase text-muted">Expert-Guided Treatment</strong>
+            <ul class="small mb-2">
+              <% advisory.ipmPlan.chemicalGuidance.forEach((item) => { %><li><%= item %></li><% }) %>
+            </ul>
+          </div>
+          <div class="bg-mint-soft rounded-3 p-3 small">
+            <strong><i class="fa-regular fa-calendar-check me-1"></i> Follow-Up in <%= advisory.followUpSchedule.nextCheckDays %> Days:</strong>
+            <%= advisory.followUpSchedule.instructions %>
+          </div>
+        </div>
+      <% } %>
+
+      <% if (expertReviews.length > 0) { %>
+        <div class="agri-card p-4 mb-4">
+          <h2 class="h5 fw-bold mb-3">Expert Verification Notes</h2>
+          <% expertReviews.forEach((rev) => { %>
+            <div class="border rounded-3 p-3 bg-light mb-2">
+              <div class="d-flex justify-content-between small fw-bold">
+                <span><%= rev.expert?.name || "Agricultural Expert" %></span>
+                <span class="badge bg-primary text-uppercase"><%= rev.action %></span>
+              </div>
+              <div class="small mt-1"><strong>Verified:</strong> <%= rev.verifiedCondition %></div>
+              <div class="small text-muted mt-1"><%= rev.clinicalNotes %></div>
+              <% if (rev.treatmentGuidance) { %>
+                <div class="small text-success mt-1"><strong>Treatment:</strong> <%= rev.treatmentGuidance %></div>
+              <% } %>
+            </div>
+          <% }) %>
+        </div>
+      <% } %>
+
+      <div class="agri-card p-4">
+        <h2 class="h5 fw-bold mb-3">Follow-Up Monitoring Timeline</h2>
+        <% if (followUps.length === 0) { %>
+          <p class="small text-muted mb-0">No follow-up scans uploaded yet. Upload a follow-up in a few days to track recovery.</p>
+        <% } else { %>
+          <% followUps.forEach((f) => { %>
+            <div class="timeline-item">
+              <a href="/diagnosis/<%= f._id %>" class="fw-semibold text-decoration-none">
+                <%= f.multimodalAssessment?.primaryCondition || f.aiScreening?.predictedCondition %>
+              </a>
+              <div class="small text-muted">
+                <%= new Date(f.createdAt).toLocaleDateString() %> &middot; Risk: <%= f.multimodalAssessment?.riskLevel %>
+              </div>
+            </div>
+          <% }) %>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</main>
+
+<%- include("../partials/footer") %>

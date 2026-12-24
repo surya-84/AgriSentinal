@@ -1,0 +1,75 @@
+<%- include("../partials/head") %>
+<%- include("../partials/navbar") %>
+
+<main class="container-fluid px-lg-4 py-4">
+  <%- include("../partials/flash") %>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <h1 class="h3 fw-bold mb-1">Mandi Market Price Intelligence</h1>
+      <p class="text-muted mb-0">AGMARKNET-style commodity prices, modal price comparison &amp; 3-week price trajectories.</p>
+    </div>
+
+    <form action="/market" method="GET" class="d-flex flex-wrap gap-2">
+      <select name="commodity" class="form-select" style="width: auto;">
+        <option value="All">All Commodities</option>
+        <% commodities.forEach((c) => { %>
+          <option value="<%= c %>" <%= filters.commodity === c ? "selected" : "" %>><%= c %></option>
+        <% }) %>
+      </select>
+      <select name="state" class="form-select" style="width: auto;">
+        <option value="All">All States</option>
+        <% states.forEach((s) => { %>
+          <option value="<%= s %>" <%= filters.state === s ? "selected" : "" %>><%= s %></option>
+        <% }) %>
+      </select>
+      <button type="submit" class="btn btn-agri">Filter</button>
+    </form>
+  </div>
+
+  <div class="row g-4">
+    <% prices.forEach((p) => { %>
+      <div class="col-md-6 col-xl-4">
+        <div class="agri-card agri-card-hover p-4 h-100">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <div>
+              <h5 class="fw-bold mb-0"><%= p.commodity %></h5>
+              <small class="text-muted"><%= p.variety %> &middot; <%= p.mandiName %>, <%= p.state %></small>
+            </div>
+            <span class="badge <%= p.trend === 'up' ? 'bg-success' : p.trend === 'down' ? 'bg-danger' : 'bg-secondary' %>">
+              <i class="fa-solid fa-arrow-<%= p.trend === 'up' ? 'up' : p.trend === 'down' ? 'down' : 'right' %> me-1"></i>
+              <%= p.changePct %>%
+            </span>
+          </div>
+
+          <div class="row g-2 text-center my-3">
+            <div class="col-4 bg-light rounded p-2">
+              <div class="small text-muted">Min</div>
+              <strong>&#8377;<%= p.minPrice %></strong>
+            </div>
+            <div class="col-4 bg-mint-soft rounded p-2">
+              <div class="small">Modal</div>
+              <strong class="fs-6">&#8377;<%= p.modalPrice %></strong>
+            </div>
+            <div class="col-4 bg-light rounded p-2">
+              <div class="small text-muted">Max</div>
+              <strong>&#8377;<%= p.maxPrice %></strong>
+            </div>
+          </div>
+
+          <div class="small fw-semibold text-muted mb-2">Recent Price Trajectory (<%= p.unit %>)</div>
+          <div class="d-flex justify-content-between gap-2 small">
+            <% (p.priceHistory || []).forEach((pt) => { %>
+              <div class="border rounded px-2 py-1 text-center flex-fill bg-light">
+                <div class="text-muted" style="font-size: 0.7rem;"><%= pt.date.slice(5) %></div>
+                <strong>&#8377;<%= pt.modalPrice %></strong>
+              </div>
+            <% }) %>
+          </div>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+</main>
+
+<%- include("../partials/footer") %>

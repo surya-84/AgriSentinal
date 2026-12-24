@@ -1,0 +1,100 @@
+<%- include("../partials/head") %>
+<%- include("../partials/navbar") %>
+
+<main class="container-fluid px-lg-4 py-4">
+  <%- include("../partials/flash") %>
+
+  <div class="mb-4">
+    <h1 class="h3 fw-bold mb-1">Crop Suitability &amp; Profitability Estimator</h1>
+    <p class="text-muted mb-0">Matches field soil, pH, water availability, temperature &amp; live mandi prices to rank profitable crops.</p>
+  </div>
+
+  <div class="agri-card p-4 mb-4">
+    <form action="/suitability" method="GET" class="row g-3 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label fw-semibold">Load From My Field</label>
+        <select name="fieldId" class="form-select" onchange="this.form.submit()">
+          <option value="">Custom Parameters</option>
+          <% fields.forEach((f) => { %>
+            <option value="<%= f._id %>" <%= String(selectedFieldId) === String(f._id) ? "selected" : "" %>>
+              <%= f.name %> (<%= f.soilType %>)
+            </option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label fw-semibold">Soil Type</label>
+        <select name="soilType" class="form-select">
+          <% ["Alluvial", "Black Cotton", "Red Loam", "Sandy Loam", "Clay Loam", "Laterite"].forEach((s) => { %>
+            <option value="<%= s %>" <%= inputs.soilType === s ? "selected" : "" %>><%= s %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="col-md-1">
+        <label class="form-label fw-semibold">pH</label>
+        <input type="number" step="0.1" name="soilPh" class="form-control" value="<%= inputs.soilPh %>" />
+      </div>
+      <div class="col-md-2">
+        <label class="form-label fw-semibold">Water</label>
+        <select name="waterAvailability" class="form-select">
+          <% ["Low", "Moderate", "High"].forEach((w) => { %>
+            <option value="<%= w %>" <%= inputs.waterAvailability === w ? "selected" : "" %>><%= w %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="col-md-1">
+        <label class="form-label fw-semibold">Temp °C</label>
+        <input type="number" name="avgTemperatureC" class="form-control" value="<%= inputs.avgTemperatureC %>" />
+      </div>
+      <div class="col-md-1">
+        <label class="form-label fw-semibold">Acres</label>
+        <input type="number" step="0.5" name="areaAcres" class="form-control" value="<%= inputs.areaAcres %>" />
+      </div>
+      <div class="col-md-2">
+        <button type="submit" class="btn btn-agri w-100">Evaluate</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="agri-card p-4">
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>Crop</th>
+            <th>Suitability</th>
+            <th>Water / Duration</th>
+            <th>Est. Yield / Acre</th>
+            <th>Mandi Modal Price</th>
+            <th>Net Profit / Acre</th>
+            <th>Total (<%= inputs.areaAcres %> ac)</th>
+            <th>Why Ranked</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% recommendations.forEach((r) => { %>
+            <tr>
+              <td class="fw-bold"><%= r.cropName %></td>
+              <td>
+                <span class="badge <%= r.suitabilityScore >= 80 ? 'bg-success' : r.suitabilityScore >= 62 ? 'bg-warning text-dark' : 'bg-secondary' %>">
+                  <%= r.suitabilityScore %>/100 &middot; <%= r.suitabilityTier %>
+                </span>
+              </td>
+              <td class="small"><%= r.waterNeed %> &middot; <%= r.durationDays %>d</td>
+              <td><%= r.expectedYieldQuintalsPerAcre %> qtl</td>
+              <td>
+                <strong>&#8377;<%= r.modalPrice %></strong>/qtl
+                <div class="small text-muted"><%= r.mandiInfo %></div>
+              </td>
+              <td class="fw-bold text-success">&#8377;<%= r.netProfitPerAcre.toLocaleString("en-IN") %></td>
+              <td class="fw-bold">&#8377;<%= r.totalEstimatedProfit.toLocaleString("en-IN") %> (<%= r.roiPct %>% ROI)</td>
+              <td class="small text-muted"><%= r.reasons.slice(0, 2).join("; ") %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<%- include("../partials/footer") %>
