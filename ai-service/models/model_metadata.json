@@ -1,0 +1,51 @@
+{
+  "model_name": "AgriSentinel-efficientnet_b0",
+  "architecture": "efficientnet_b0",
+  "model_version": "1.0.0",
+  "framework": "PyTorch 2.11.0+cu128",
+  "device_trained_on": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "input_size": [
+    3,
+    224,
+    224
+  ],
+  "num_classes": 38,
+  "dataset_variant": "color",
+  "trained_on_samples": 38026,
+  "validated_on_samples": 8138,
+  "tested_on_samples": 8141,
+  "best_epoch": 10,
+  "best_val_accuracy": 0.9968,
+  "best_val_macro_f1": 0.995,
+  "best_val_loss": 0.5518,
+  "test_accuracy": 0.9973,
+  "test_macro_f1": 0.996,
+  "training_duration_sec": 1272.2,
+  "trained_at_utc": "2026-12-24T16:01:03.156980+00:00",
+  "confidence_threshold": 0.75,
+  "low_confidence_threshold": 0.6,
+  "architecture_benchmarks": [
+    {
+      "architecture": "efficientnet_b0",
+      "total_params": 4056226,
+      "params_millions": 4.06,
+      "avg_inference_ms": 20.18,
+      "device": "cuda"
+    },
+    {
+      "architecture": "mobilenet_v3_large",
+      "total_params": 4250710,
+      "params_millions": 4.25,
+      "avg_inference_ms": 15.67,
+      "device": "cuda"
+    },
+    {
+      "architecture": "resnet50",
+      "total_params": 23585894,
+      "params_millions": 23.59,
+      "avg_inference_ms": 23.83,
+      "device": "cuda"
+    }
+  ],
+  "notes": "Two-stage transfer learning (frozen head warmup + selective fine-tuning) with smoothed inverse-sqrt class weights."
+}
